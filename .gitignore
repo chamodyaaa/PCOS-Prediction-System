@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv-1/
+
+# Node dependencies and build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# OS/editor noise
+.DS_Store

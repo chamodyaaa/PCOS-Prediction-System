@@ -1,0 +1,14 @@
+{
+  "name": "pcos-train-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "backend": "c:/Users/LENOVO LOQ/Desktop/pcostrain/.venv-1/Scripts/python.exe app.py",
+    "dev:all": "concurrently \"npm run backend\" \"npm run dev\"",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

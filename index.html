@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PCOS Predictor</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [form, setForm] = useState({
+                age: "",
+                bmi: "",
+                irregular: "",
+                testosterone: "",
+                follicle: ""
+            });
+            const [result, setResult] = useState(null);
+            const [error, setError] = useState("");
+
+            const handleChange = (event) => {
+                const { name, value } = event.target;
+                setForm((prev) => ({ ...prev, [name]: value }));
+            };
+
+            const predict = async () => {
+                setError("");
+                setResult(null);
+
+                try {
+                    const response = await fetch("http://127.0.0.1:5000/predict", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            age: Number(form.age),
+                            bmi: Number(form.bmi),
+                            irregular: Number(form.irregular),
+                            testosterone: Number(form.testosterone),
+                            follicle: Number(form.follicle)
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Prediction request failed");
+                    }
+
+                    const data = await response.json();
+                    setResult(data);
+                } catch (err) {
+                    setError("Could not get prediction. Make sure Flask app is running.");
+                }
+            };
+
+            return (
+                <div>
+                    <h2>PCOS Prediction System</h2>
+
+                    <input name="age" value={form.age} onChange={handleChange} placeholder="Age" /><br />
+                    <input name="bmi" value={form.bmi} onChange={handleChange} placeholder="BMI" /><br />
+                    <input name="irregular" value={form.irregular} onChange={handleChange} placeholder="Irregular Period (0/1)" /><br />
+                    <input name="testosterone" value={form.testosterone} onChange={handleChange} placeholder="Testosterone" /><br />
+                    <input name="follicle" value={form.follicle} onChange={handleChange} placeholder="Follicle Count" /><br />
+
+                    <button onClick={predict}>Predict</button>
+
+                    {error && <h3>{error}</h3>}
+
+                    {result && (
+                        <h3>
+                            {result.prediction}<br />
+                            Diet: {result.advice.diet}<br />
+                            Exercise: {result.advice.exercise}<br />
+                            Lifestyle: {result.advice.lifestyle}
+                        </h3>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+</html>
